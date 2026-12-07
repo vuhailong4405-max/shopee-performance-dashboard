@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <title>Gooby BI Dashboard · V70.45.2</title>
+  <title>Gooby BI Dashboard · V70.45.4</title>
   <style>
     :root{
       --bg:#f1f3f8;--surface:#ffffff;--text:#0f172a;--muted:#64748b;--muted2:#94a3b8;--line:#e3e7ef;--ink:#1d2939;
@@ -974,7 +974,7 @@
 
     <section class="metrics" data-subpanel="gmv:overview">
       <div class="card metric" data-icon="↗" data-tone="brand" data-primary><div class="label">GMV</div><div class="value" id="mGmv">-</div><div class="subline"><span id="dGmv" class="delta neutral">-</span><span id="cGmv">so sánh</span></div><div class="formula">Doanh số đã đặt · Data Center</div></div>
-      <div class="card metric" data-icon="₫" data-tone="teal"><div class="label">NMV</div><div class="value" id="mNmv">-</div><div class="subline"><span id="dNmv" class="delta neutral">-</span><span id="cNmv">so sánh</span></div><div class="formula" id="nmvFormula">(GMV − GMV hủy − GMV hoàn trả) / 1,08</div></div>
+      <div class="card metric" data-icon="₫" data-tone="teal"><div class="label">NMV</div><div class="value" id="mNmv">-</div><div class="subline"><span id="dNmv" class="delta neutral">-</span><span id="cNmv">so sánh</span></div><div class="formula" id="nmvFormula">(GMV − GMV hủy − GMV hoàn trả) / 1,08 × 0,9</div></div>
       <div class="card metric" data-icon="▣" data-tone="violet"><div class="label">Đơn đã đặt</div><div class="value" id="mOrders">-</div><div class="subline"><span id="dOrders" class="delta neutral">-</span><span id="cOrders">so sánh</span></div></div>
       <div class="card metric" data-icon="✓" data-tone="green"><div class="label">Đơn hợp lệ</div><div class="value" id="mValid">-</div><div class="subline"><span id="dValid" class="delta neutral">-</span><span id="cValid">so sánh</span></div></div>
       <div class="card metric" data-icon="×" data-tone="red"><div class="label">GMV hủy</div><div class="value" id="mCancelGmv">-</div><div class="subline"><span id="dCancelGmv" class="delta neutral">-</span><span id="cCancelGmv">so sánh</span></div><div class="formula" id="cancelSplitFormula">Gồm hủy trước giao + giao thất bại</div></div>
@@ -1243,11 +1243,11 @@
 
     <section class="tab-panel hidden" id="tab-quick">
       <section class="card" id="quickPanel">
-        <div class="section-title"><div><h2>Báo cáo nhanh theo ngày</h2><p>Mỗi dòng là một ngày của kỳ đang chọn ở bộ lọc phía trên. NMV = (GMV − hủy − hoàn trả) ÷ 1,08. Chi phí xu lấy từ ví Xu Của Shop, chi phí ads = Product Ads + Livestream Ads, giữ nguyên số Shopee ghi nhận. Runrate % chi phí = (xu + ads) ÷ NMV của chính ngày đó.</p></div>
+        <div class="section-title"><div><h2>Báo cáo nhanh theo ngày</h2><p>Mỗi dòng là một ngày của kỳ đang chọn ở bộ lọc phía trên. NMV gốc = (GMV − hủy − hoàn trả) ÷ 1,08; cột NMV × 0,9 = NMV gốc × 0,9 và % chi phí tính trên cột này. Chi phí xu lấy từ ví Xu Của Shop, chi phí ads = Product Ads + Livestream Ads, giữ nguyên số Shopee ghi nhận. Runrate % chi phí = (xu + ads) ÷ NMV của chính ngày đó.</p></div>
           <div class="mini-actions" style="margin-top:0"><button class="ghost" id="quickReload">↻ Tải lại</button></div></div>
         <div id="quickNotice" class="notice">Chọn kỳ ở bộ lọc phía trên.</div>
-        <div class="table-wrap"><table id="quickTable"><thead><tr><th>Ngày</th><th class="right">GMV</th><th class="right">NMV</th><th class="right" title="Hoàn tiền (Returns) + giao thất bại hoàn về shop">Hoàn hàng</th><th class="right">Chi phí xu</th><th class="right">Chi phí ads</th><th class="right">Tổng chi phí</th><th class="right">Runrate % chi phí</th></tr></thead>
-          <tbody id="quickRows"><tr><td colspan="8" class="empty">Chưa tải.</td></tr></tbody></table></div>
+        <div class="table-wrap"><table id="quickTable"><thead><tr><th>Ngày</th><th class="right">GMV</th><th class="right" title="(GMV − hủy − hoàn trả) ÷ 1,08">NMV gốc</th><th class="right" title="NMV gốc × 0,9 — dùng để tính % chi phí">NMV × 0,9</th><th class="right" title="Hoàn tiền (Returns) + giao thất bại hoàn về shop">Hoàn hàng</th><th class="right">Chi phí xu</th><th class="right">Chi phí ads</th><th class="right">Tổng chi phí</th><th class="right">Runrate % chi phí</th></tr></thead>
+          <tbody id="quickRows"><tr><td colspan="9" class="empty">Chưa tải.</td></tr></tbody></table></div>
       </section>
     </section>
 
@@ -2827,7 +2827,7 @@ function quickCostLevel(pct,limit){if(pct==null||!Number.isFinite(pct))return ''
 async function loadQuickReport(){
   const token=++quickLoadToken;
   const r=getRange(),shop=shopScopeParam();
-  if(r.days?r.days.length>92:daysInclusive(r.from,r.to)>92){$('quickNotice').textContent='Báo cáo nhanh xem tối đa 92 ngày một lần. Hãy chọn khoảng ngắn hơn.';$('quickRows').innerHTML='<tr><td colspan="8" class="empty">Khoảng quá dài.</td></tr>';return;}
+  if(r.days?r.days.length>92:daysInclusive(r.from,r.to)>92){$('quickNotice').textContent='Báo cáo nhanh xem tối đa 92 ngày một lần. Hãy chọn khoảng ngắn hơn.';$('quickRows').innerHTML='<tr><td colspan="9" class="empty">Khoảng quá dài.</td></tr>';return;}
   $('quickNotice').textContent='Đang tải báo cáo nhanh…';
   try{
     const d=await api('/api/business/daily-quick?'+new URLSearchParams({date_from:r.from,date_to:r.to,shop_id:shop,...(r.days?{days:r.days.join(',')}:{})}));
@@ -2841,13 +2841,13 @@ async function loadQuickReport(){
     const dayLabel=x=>QUICK_WEEKDAY[new Date(x+'T00:00:00Z').getUTCDay()]+' · '+vnDateLabel(x);
     const row=(x,label,total)=>{const b=v=>total?'<b>'+v+'</b>':v;
       const lv=total?{}:rowLevel(x)||{};
-      return `<tr class="${total?'quick-total':''}${lv.coin==='bad'||lv.ads==='bad'?' quick-row-bad':''}"><td>${b(label)}</td><td class="right">${b(moneyExact(x.gmv))}</td><td class="right">${b(moneyExact(x.nmv))}</td>`+
+      return `<tr class="${total?'quick-total':''}${lv.coin==='bad'||lv.ads==='bad'?' quick-row-bad':''}"><td>${b(label)}</td><td class="right">${b(moneyExact(x.gmv))}</td><td class="right">${x.nmv_gross==null?'–':b(moneyExact(x.nmv_gross))}</td><td class="right">${b(moneyExact(x.nmv))}</td>`+
         `<td class="right" title="Hoàn tiền ${moneyExact(x.return_gmv)} · Giao thất bại ${moneyExact(x.failed_gmv||0)} (${num(x.failed_orders||0)} đơn)">${x.returned_goods_gmv==null?'–':b(moneyExact(x.returned_goods_gmv))+`<small class="quick-pct">${x.gmv>0?percent(Math.round(x.returned_goods_gmv/x.gmv*10000)/100):'–'}</small>`}</td>`+
         `<td class="right">${total||x.has_coin?b(moneyExact(x.coin_cost))+share(x.coin_cost,x.nmv,'coin'):missing}</td>`+
         `<td class="right" title="Product Ads ${moneyExact(x.ads_product)} · Livestream Ads ${moneyExact(x.ads_live)}">${total||x.has_ads?b(moneyExact(x.ads_cost))+share(x.ads_cost,x.nmv,'ads'):missing}</td>`+
         `<td class="right">${b(moneyExact(x.cost_total))}</td><td class="right">${b(pct(x.cost_pct))}</td></tr>`;};
     const rows=d.rows||[];
-    $('quickRows').innerHTML=rows.length?row(d.totals,'Tổng kỳ ('+num(rows.length)+' ngày)',true)+rows.map(x=>row(x,dayLabel(x.date),false)).join(''):'<tr><td colspan="8" class="empty">Không có ngày nào trong kỳ đang chọn.</td></tr>';
+    $('quickRows').innerHTML=rows.length?row(d.totals,'Tổng kỳ ('+num(rows.length)+' ngày)',true)+rows.map(x=>row(x,dayLabel(x.date),false)).join(''):'<tr><td colspan="9" class="empty">Không có ngày nào trong kỳ đang chọn.</td></tr>';
     const notes=[];
     if((d.days_missing_coin||[]).length)notes.push(`${num(d.days_missing_coin.length)} ngày chưa có số liệu xu (tiện ích Chrome chưa đồng bộ)`);
     if((d.days_missing_ads||[]).length)notes.push(`${num(d.days_missing_ads.length)} ngày chưa có số liệu ads`);
@@ -5191,7 +5191,7 @@ function trendArrow(t){
 }
 function listingFullMetrics(r){
   const m=[
-    ['GMV',money(r.gmv)],['NMV (GMV − GMV hủy) / 1,08',money(r.nmv)],['GMV hợp lệ (trừ hủy)',money(r.valid_gmv)],
+    ['GMV',money(r.gmv)],['NMV (GMV − GMV hủy) / 1,08 × 0,9',money(r.nmv)],['GMV hợp lệ (trừ hủy)',money(r.valid_gmv)],
     ['Đơn · đơn hủy · đơn hoàn tất',`${num(r.orders)} · ${num(r.cancel_orders)} · ${num(r.completed_orders)}`],
     ['Tỷ lệ hủy (GMV hủy / GMV)',viPct(r.cancel_rate_pct)],['SL bán · SL hủy · SL trả hàng',`${num(r.units)} · ${num(r.cancel_units)} · ${num(r.returned_qty)}`],
     ['Tỷ lệ trả hàng',viPct(r.return_rate_pct)],['Người mua',num(r.buyers)],['SL / đơn',r.units_per_order==null?'-':String(r.units_per_order).replace('.',',')],['Giá bán TB / sản phẩm',r.avg_unit_price?money(r.avg_unit_price):'-'],
@@ -5388,7 +5388,7 @@ function renderV7025Extras(payload){
     if($('failedFormula'))$('failedFormula').textContent=num(s.failed_delivery_orders||0)+' đơn · '+percent(s.failed_delivery_rate||0)+' GMV · Hoàn hàng (trả + giao thất bại): '+money(s.returned_goods_gmv||0)+' = '+percent(s.returned_goods_rate||0);
     if($('cancelSplitFormula'))$('cancelSplitFormula').textContent='Hủy trước giao '+money(s.pre_ship_cancel_gmv||0)+' ('+percent(s.pre_ship_cancel_rate||0)+') · giao thất bại '+money(s.failed_delivery_gmv||0)+(s.lost_gmv?' · thất lạc '+money(s.lost_gmv):'');
   }else if($('mFailed')){$('mFailed').textContent='-';if($('failedFormula'))$('failedFormula').textContent='Chưa có dữ liệu (cần chạy SQL V70.41)';}
-  if($('nmvFormula'))$('nmvFormula').textContent=s.nmv_deducts_returns===false?'(GMV − GMV hủy) / 1,08 · chưa trừ hoàn trả':'(GMV − GMV hủy − GMV hoàn trả) / 1,08';
+  if($('nmvFormula'))$('nmvFormula').textContent=s.nmv_deducts_returns===false?'(GMV − GMV hủy) / 1,08 × 0,9 · chưa trừ hoàn trả':'(GMV − GMV hủy − GMV hoàn trả) / 1,08 × 0,9';
   renderDataHealth(payload);
 }
 
