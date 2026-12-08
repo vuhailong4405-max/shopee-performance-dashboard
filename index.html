@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <title>Gooby BI Dashboard · V70.46</title>
+  <title>Gooby BI Dashboard · V70.46.1</title>
   <style>
     :root{
       --bg:#f1f3f8;--surface:#ffffff;--text:#0f172a;--muted:#64748b;--muted2:#94a3b8;--line:#e3e7ef;--ink:#1d2939;
@@ -828,6 +828,7 @@
   .biz-day-row .bd-del{padding:0;height:36px}
   .biz-day-add{margin-bottom:6px}
   @media (max-width:640px){.biz-day-row{grid-template-columns:1fr 1fr;}.biz-day-row .bd-date{grid-column:1/-1}}
+  #opRows .op-item+.op-item{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line,#eadfd8)}
 </style>
 </head>
 <body class="auth-pending">
@@ -1519,7 +1520,7 @@
 
     <section class="card" data-subpanel="orders:points" id="pointsPanel">
       <div class="section-title"><div><h2>Điểm quà &amp; giá chênh theo đơn</h2><p>Ghép từng dòng đơn Shopee với combo / SKU lẻ trong <b>Master SKU</b>. Điểm bỉm = mỗi bịch bỉm 1 điểm (theo điểm/đơn vị); điểm quà = điểm quà của các món quà trong combo; <b>chênh = điểm bỉm − điểm quà</b> (dương: bỉm nhiều hơn quà, âm: quà vượt điểm bỉm); đơn <b>tích điểm</b> (tờ rơi ZL / phân loại "Tích điểm") chênh = 0. Dòng <b>tích điểm</b> và dòng <b>Hộp bỉm</b> không tính tiền chênh (giá chênh = 0). Sản phẩm <b>Cohee</b> không tính điểm và giá: combo chỉ có Cohee thì cả dòng = 0; bỉm tặng kèm Cohee thì bỏ phần Cohee, bỉm vẫn tính. Giá chênh = <b>GMV của dòng − giá theo SKU</b>; GMV dòng = <b>giá gốc trên đơn − Người bán trợ giá</b> (không trừ mã giảm giá của shop); giá theo SKU = giá niêm yết × số bịch trong combo. Bỏ đơn hủy và chưa thanh toán.</p></div>
-        <div class="mini-actions" style="margin-top:0"><button class="ghost" id="opReload">↻ Tải lại</button><button class="ghost" id="opCsv" title="Tải toàn bộ dữ liệu của kỳ và shop đang chọn, cả 2 bảng, không theo bộ lọc">⬇ Tải toàn bộ (2 file CSV)</button><button class="ghost" id="opMissing" title="Danh sách mã SKU bán trên Shopee nhưng chưa có combo/SKU trong Master SKU, để gửi EAZ bổ sung">⬇ Mã combo thiếu (gửi EAZ)</button></div></div>
+        <div class="mini-actions" style="margin-top:0"><button class="ghost" id="opReload">↻ Tải lại</button><button class="ghost" id="opCsv" title="Tải toàn bộ dữ liệu của kỳ và shop đang chọn thành 1 file: mỗi dòng sản phẩm có điểm và giá, không theo bộ lọc">⬇ Tải toàn bộ (1 file CSV)</button><button class="ghost" id="opMissing" title="Danh sách mã SKU bán trên Shopee nhưng chưa có combo/SKU trong Master SKU, để gửi EAZ bổ sung">⬇ Mã combo thiếu (gửi EAZ)</button></div></div>
       <div id="opNotice" class="notice">Chọn shop và kỳ ở bộ lọc phía trên (tối đa 62 ngày).</div>
       <div class="ops-kpis">
         <div class="ops-kpi"><span>Điểm bỉm gốc</span><b id="opBim">-</b><small id="opBimNote">-</small></div>
@@ -2883,8 +2884,8 @@ function renderOrderPoints(d,multi){
   $('opPrice').innerHTML=opMoneySign(t.price_diff);$('opPriceNote').textContent='GMV '+money(t.gmv_matched)+' − giá SKU '+money(t.sku_total)+' · người bán trợ giá '+money(t.seller_subsidy)+(t.lines_estimated?' · '+num(t.lines_estimated)+' dòng chưa có Income (ước tính)':'')+(t.lines_missing_price?' · '+num(t.lines_missing_price)+' dòng SKU thiếu giá':'')+(t.lines_no_price_diff?' · không tính chênh '+num(t.lines_no_price_diff)+' dòng ('+num(t.lines_no_price_diff_loyalty)+' tích điểm, '+num(t.lines_no_price_diff_sample_box)+' hộp bỉm'+(t.cohee_only_lines?', '+num(t.cohee_only_lines)+' Cohee':'')+')':'')+(t.cohee_removed_lines?' · '+num(t.cohee_removed_lines)+' dòng đã bỏ phần Cohee':'');
   const shopCol=multi?'<th>Shop</th>':'';const shopCell=x=>multi?'<td>'+escapeHtml((()=>{const sh=(availableShops||[]).find(z=>String(z.shop_id)===String(x.shop_id));return sh?(sh.channel_name||sh.shop_name||sh.shop_id):String(x.shop_id);})())+'</td>':'';
   if(opView==='orders'){
-    $('opHead').innerHTML='<tr><th>Mã đơn hàng</th><th>Ngày đặt</th>'+shopCol+'<th class="right">Điểm bỉm gốc</th><th class="right">Điểm quà gốc</th><th class="right">Điểm quà chênh</th><th>Quà trong đơn</th></tr>';
-    $('opRows').innerHTML=(d.rows||[]).map(o=>'<tr'+(o.points_incomplete?' class="op-bad" title="Chưa tính được điểm"':'')+'><td><b>'+escapeHtml(o.order_sn)+'</b>'+(o.points_incomplete?'<span class="op-issue">Chưa tính được điểm: '+escapeHtml((o.point_issues||[]).join('; '))+'</span>':'')+'</td><td>'+vnDateLabel(o.create_date)+'</td>'+shopCell(o)+'<td class="right">'+opPts(o.bim_points)+'</td><td class="right">'+opPts(o.gift_points)+(o.missing_gift_points?' <small title="Có quà chưa có điểm trong Master SKU">⚠</small>':'')+'</td><td class="right">'+opSign(o.point_diff)+(o.loyalty?'<br><small title="Đơn tích điểm (tờ rơi ZL / Tích điểm): điểm chênh tính 0">tích điểm</small>':'')+'</td><td><small>'+escapeHtml(o.gifts||'–')+'</small></td></tr>').join('')||'<tr><td colspan="7" class="empty">Không có đơn phù hợp.</td></tr>';
+    $('opHead').innerHTML='<tr><th>Mã đơn hàng</th><th>Ngày đặt</th>'+shopCol+'<th>Phân loại sản phẩm</th><th class="right">SL</th><th class="right">Điểm bỉm gốc</th><th class="right">Điểm quà gốc</th><th class="right">Điểm quà chênh</th><th>Quà trong đơn</th></tr>';
+    $('opRows').innerHTML=(d.rows||[]).map(o=>'<tr'+(o.points_incomplete?' class="op-bad" title="Chưa tính được điểm"':'')+'><td><b>'+escapeHtml(o.order_sn)+'</b>'+(o.points_incomplete?'<span class="op-issue">Chưa tính được điểm: '+escapeHtml((o.point_issues||[]).join('; '))+'</span>':'')+'<br><small>'+escapeHtml([...new Set((o.items||[]).map(i=>i.sku||'(không SKU)'))].join(', '))+'</small></td><td>'+vnDateLabel(o.create_date)+'</td>'+shopCell(o)+'<td>'+opItemsCell(o)+'</td><td class="right">'+(o.items||[]).map(i=>num(i.qty)).join('<br>')+'</td><td class="right">'+opPts(o.bim_points)+'</td><td class="right">'+opPts(o.gift_points)+(o.missing_gift_points?' <small title="Có quà chưa có điểm trong Master SKU">⚠</small>':'')+'</td><td class="right">'+opSign(o.point_diff)+(o.loyalty?'<br><small title="Đơn tích điểm (tờ rơi ZL / Tích điểm): điểm chênh tính 0">tích điểm</small>':'')+'</td><td><small>'+escapeHtml(o.gifts||'–')+'</small></td></tr>').join('')||'<tr><td colspan="9" class="empty">Không có đơn phù hợp.</td></tr>';
   }else{
     $('opHead').innerHTML='<tr><th>Mã đơn hàng</th>'+shopCol+'<th>Phân loại sản phẩm</th><th class="right">SL</th><th class="right">Giá gốc trên đơn</th><th class="right">Người bán trợ giá</th><th class="right">GMV (giá gốc − trợ giá)</th><th class="right">Giá theo SKU (combo bỉm)</th><th class="right">Chênh lệch (GMV − SKU)</th></tr>';
     $('opRows').innerHTML=(d.rows||[]).map(l=>'<tr'+(l.points_incomplete?' class="op-bad"':'')+'><td><b>'+escapeHtml(l.order_sn)+'</b>'+(l.points_incomplete?'<span class="op-issue">Chưa tính được điểm: '+escapeHtml((l.point_issues||[]).join('; '))+'</span>':'')+'<br><small>'+vnDateLabel(l.create_date)+' · '+escapeHtml(l.sku||'(không SKU)')+'</small></td>'+shopCell(l)+'<td>'+escapeHtml(l.model_name||'–')+(l.main_names?'<br><small>'+escapeHtml(l.main_names)+'</small>':'')+(l.match==='addon_gift'?'<br><small>🎁 Quà mua kèm: tính điểm quà, không tính giá chênh</small>':l.match==='none'?'<br><small class="op-neg">Không khớp combo/SKU trong Master SKU</small>':l.missing_price?'<br><small class="op-neg">Có SKU chưa có giá niêm yết</small>':'')+'</td><td class="right">'+num(l.qty)+'</td><td class="right">'+moneyExact(l.original_total)+'<br><small>'+moneyExact(l.original_price)+' × '+num(l.qty)+'</small></td><td class="right">'+(l.seller_subsidy?'−'+moneyExact(l.seller_subsidy):'0đ')+'</td><td class="right"><b>'+moneyExact(l.gmv)+'</b>'+(l.gmv_source==='estimate'?'<br><small title="Đơn chưa có Income: tạm tính theo giá sau giảm, chưa trừ voucher shop">ước tính</small>':'')+'</td><td class="right">'+(l.sku_total==null?'<span class="muted">–</span>':moneyExact(l.sku_total))+'</td><td class="right">'+opMoneySign(l.price_diff)+(l.no_price_diff?'<br><small title="Dòng tích điểm / Hộp bỉm không tính tiền chênh">'+(l.no_price_diff==='loyalty'?'tích điểm':l.no_price_diff==='cohee'?'Cohee':'hộp bỉm')+': không tính chênh</small>':'')+'</td></tr>').join('')||'<tr><td colspan="9" class="empty">Không có dòng phù hợp.</td></tr>';
@@ -2895,20 +2896,23 @@ function renderOrderPoints(d,multi){
   $('opNotice').innerHTML='<span>'+(t.incomplete_orders?'⚠️ ':'✅ ')+escapeHtml(rangeLabel(getRange()))+' · '+num(t.orders)+' đơn.'+(t.incomplete_orders?' <b style="color:#b42318">'+num(t.incomplete_orders)+' đơn chưa tính được điểm</b> (tô đỏ; '+num(t.unmatched_lines)+' dòng không khớp SKU, còn lại do quà chưa có điểm hoặc combo thiếu món trong Master SKU) — chọn lọc "🔴 Chưa tính được điểm" để xem riêng.':'')+'</span>';
 }
 // V70.44.1: tải TOÀN BỘ dữ liệu cả 2 bảng của kỳ/shop đang chọn (không theo bộ lọc, ô tìm kiếm hay trang đang xem).
+// V70.46.1: phân loại sản phẩm của từng dòng trong đơn (giống bảng giá): tên phân loại, kèm hàng trong combo.
+function opItemsCell(o){
+  const it=o.items||[];if(!it.length)return '–';
+  return it.map(i=>'<div class="op-item">'+escapeHtml(i.model_name||'–')+(i.main_names?'<br><small>'+escapeHtml(i.main_names)+'</small>':'')+(i.cohee==='only'?'<br><small>Cohee: không tính điểm</small>':i.addon_gift?'<br><small>🎁 Quà mua kèm</small>':i.match==='none'?'<br><small class="op-neg">Không khớp combo/SKU</small>':'')+'</div>').join('');
+}
 async function downloadOrderPointsCsv(){
-  $('opNotice').textContent='Đang tải toàn bộ dữ liệu 2 bảng…';
+  $('opNotice').textContent='Đang tải toàn bộ dữ liệu…';
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const save=(name,head,rows)=>{const blob=new Blob(['\ufeff'+[head.join(','),...rows].join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);};
   try{
-    const full=view=>api('/api/orders/points?'+opParams({all:'1',view,filter:'all',q:'',page:'1'}));
-    const [o,l]=await Promise.all([full('orders'),full('lines')]);
-    const tag=(o.shop_id==='all'?'tat-ca-shop':String(o.shop_id).replace(/,/g,'-'))+'-'+o.date_from+'-'+o.date_to;
-    save('diem-qua-theo-don-'+tag+'.csv',['Mã đơn hàng','Ngày đặt','Shop','Điểm bỉm gốc','Điểm quà gốc','Điểm quà chênh','Đơn tích điểm (chênh = 0)','Quà trong đơn','Chưa tính được điểm','Lý do'],
-      o.rows.map(x=>[x.order_sn,x.create_date,x.shop_id,x.bim_points,x.gift_points,x.point_diff,x.loyalty?'CÓ':'',x.gifts,x.points_incomplete?'CÓ':'',(x.point_issues||[]).join('; ')].map(q).join(',')));
-    save('gia-chenh-theo-dong-'+tag+'.csv',['Mã đơn hàng','Ngày đặt','Shop','SKU','Phân loại sản phẩm','SL','Giá gốc 1 đơn vị (trên đơn)','Giá gốc trên đơn (× SL)','Người bán trợ giá','GMV (giá gốc − trợ giá)','Nguồn số','Giá theo SKU (combo bỉm)','Chênh lệch (GMV − SKU)','Hàng trong combo','Ghi chú'],
-      l.rows.map(x=>[x.order_sn,x.create_date,x.shop_id,x.sku,x.model_name,x.qty,x.original_price,x.original_total,x.seller_subsidy,x.gmv,x.gmv_source==='income'?'Income':'Ước tính (chưa có Income)',x.sku_total??'',x.price_diff??'',x.main_names,x.match==='none'?'Không khớp SKU':x.no_price_diff==='loyalty'?'Tích điểm: không tính chênh':x.no_price_diff==='cohee'?'Cohee: không tính điểm và giá':x.no_price_diff==='sample_box'?'Hộp bỉm: không tính chênh':x.missing_price?'SKU thiếu giá':''].map(q).join(',')));
-    const cut=o.total_rows>o.rows.length||l.total_rows>l.rows.length;
-    $('opNotice').textContent='✅ Đã tải 2 file: '+num(o.rows.length)+' đơn (bảng điểm quà) và '+num(l.rows.length)+' dòng (bảng giá chênh) của toàn kỳ.'+(cut?' ⚠️ Kỳ quá lớn, file bị cắt — hãy chọn kỳ ngắn hơn.':'');
+    const l=await api('/api/orders/points?'+opParams({all:'1',view:'lines',filter:'all',q:'',page:'1'}));
+    const tag=(l.shop_id==='all'?'tat-ca-shop':String(l.shop_id).replace(/,/g,'-'))+'-'+l.date_from+'-'+l.date_to;
+    const head=['Mã đơn hàng','Phân loại sản phẩm','Số lượng','Ngày đặt','Điểm bỉm','Điểm quà','Điểm chênh','Giá gốc đã trừ trợ giá shop','Giá theo SKU','Giá chênh'];
+    const rows=l.rows.map(x=>[x.order_sn,x.model_name,x.qty,x.create_date,x.bim_points,x.gift_points,x.point_diff,x.gmv,x.sku_total??'',x.price_diff??''].map(q).join(','));
+    const blob=new Blob(['\ufeff'+[head.join(','),...rows].join('\n')],{type:'text/csv;charset=utf-8'});
+    const el=document.createElement('a');el.href=URL.createObjectURL(blob);el.download='diem-qua-gia-chenh-'+tag+'.csv';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),2000);
+    const cut=l.total_rows>l.rows.length;
+    $('opNotice').textContent='✅ Đã tải 1 file: '+num(l.rows.length)+' dòng sản phẩm của toàn kỳ (điểm và giá chung một bảng).'+(cut?' ⚠️ Kỳ quá lớn, file bị cắt — hãy chọn kỳ ngắn hơn.':'');
   }catch(e){$('opNotice').textContent='⚠️ '+e.message;}
 }
 // V70.44.4: danh sách mã SKU đang bán nhưng chưa có trong Master SKU (gộp theo mã) để gửi EAZ bổ sung combo.
