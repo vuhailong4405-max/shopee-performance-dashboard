@@ -555,7 +555,7 @@
 
     button:not(.tabbtn):not(.primary):not(.qsearch){box-shadow:none!important}
     /* V70.28 (design-critique): một màu nhấn cho mọi trang, nút phẳng, chữ phụ đủ tương phản */
-    #tab-gmv,#tab-orders,#tab-performance,#tab-marketing,#tab-warehouse,#tab-system{--accent:var(--brand);--accent2:var(--brand)}
+    #tab-gmv,#tab-orders,#tab-performance,#tab-marketing,#tab-affiliate,#tab-warehouse,#tab-system{--accent:var(--brand);--accent2:var(--brand)}
     :root{--muted2:#6b7480}
     button{background-image:none;background-color:var(--accent,var(--brand))}
     button:disabled{opacity:.45;cursor:not-allowed}
@@ -878,6 +878,7 @@
     <button class="tabbtn" data-tab="orders"><span class="ic">▣</span>Đơn hàng<span class="nav-badge" id="navBadgeOrders" title="Đơn quá hạn + sắp đến hạn bàn giao"></span></button>
     <button class="tabbtn" data-tab="performance"><span class="ic">◎</span>Hiệu quả</button>
     <button class="tabbtn" data-tab="marketing"><span class="ic">↗</span>Marketing</button>
+    <button class="tabbtn" data-tab="affiliate"><span class="ic">★</span>Affiliate</button>
     <button class="tabbtn" data-tab="warehouse"><span class="ic">◇</span>Kho hàng</button>
     <button class="tabbtn" data-tab="system"><span class="ic">⚙</span>Hệ thống</button>
 
@@ -1363,7 +1364,7 @@
 
     <section class="tab-panel hidden" id="tab-marketing">
 
-    <nav class="page-subnav" data-tab="marketing" aria-label="Mục trong trang"><button type="button" data-sub="traffic">Traffic toàn shop</button><button type="button" data-sub="ads">Quảng cáo</button><button type="button" data-sub="mktcoin">Xu Marketing</button><button type="button" data-sub="vouchers">Voucher shop</button><button type="button" data-sub="affiliate">Affiliate</button></nav>
+    <nav class="page-subnav" data-tab="marketing" aria-label="Mục trong trang"><button type="button" data-sub="traffic">Traffic toàn shop</button><button type="button" data-sub="ads">Quảng cáo</button><button type="button" data-sub="mktcoin">Xu Marketing</button><button type="button" data-sub="vouchers">Voucher shop</button></nav>
     <section data-subpanel="marketing:traffic" class="card" style="margin-top:16px">
       <div class="section-title"><div><h2>Traffic toàn shop · tất cả nguồn</h2><p>Tổng hợp traffic tự nhiên và trả phí từ báo cáo Phân tích bán hàng/Business Insights: Tìm kiếm, Đề xuất, Trang shop, Shopee Live, Quảng cáo, nguồn ngoài… nếu file Shopee có cột nguồn. Phần này độc lập với Ads bên dưới để không đếm nhầm click quảng cáo thành toàn shop.</p></div></div>
       <div id="shopTrafficSummary" class="notice">Chọn một shop, xuất báo cáo Traffic theo ngày từ Kênh Người Bán rồi tải file Excel/CSV lên. Nếu file có cột “Nguồn truy cập”, dashboard sẽ tự tách từng nguồn.</div>
@@ -1458,7 +1459,12 @@
       </div>
       <div class="muted ship-meta" id="voucherMeta">Chưa tải.</div>
       <div class="table-wrap"><table class="voucher-table"><thead><tr><th>Mã voucher</th><th>Shop chịu?</th><th class="right">Số đơn</th><th class="right">Shop chịu</th><th>Tỷ trọng</th><th class="right">TB / đơn</th><th class="right">GMV đơn dùng mã</th><th class="right">% chi phí / GMV</th><th class="right">AOV</th><th class="right" title="Voucher riêng của Shopee dùng kèm trên cùng các đơn, không phải phần Shopee tài trợ cho mã này">Voucher Shopee cùng đơn (tham khảo)</th></tr></thead><tbody id="voucherRows"><tr><td colspan="10" class="empty">Chưa tải.</td></tr></tbody></table></div>
-    <section class="card" style="margin-top:16px" data-subpanel="marketing:affiliate" id="affiliatePanel">
+    </section>
+
+    </section>
+
+    <section class="tab-panel hidden" id="tab-affiliate">
+    <section class="card" id="affiliatePanel">
       <div class="section-title"><div><h2>Affiliate · Tăng đơn cùng KOL</h2><p>Doanh thu đơn đặt qua KOC theo nguồn Shopee Live, Shopee Video, Mạng xã hội; top KOC từng nguồn và top MCN liên kết. Số liệu do tiện ích Chrome Gooby đọc từ "Báo cáo chuyển đổi" ở Kênh Người Bán (Shopee không mở API Affiliate cho shop). Kỳ theo ngày đặt ở bộ lọc trên cùng.</p></div>
         <div class="mini-actions" style="margin-top:0"><button class="ghost" id="affReload">↻ Tải lại</button></div></div>
       <div id="affNotice" class="notice">Chọn kỳ ở bộ lọc phía trên.</div>
@@ -1480,7 +1486,6 @@
         <div class="table-wrap"><table><thead><tr><th>Ngày</th><th class="right">Tổng</th><th class="right">Shopee Live</th><th class="right">Shopee Video</th><th class="right">Mạng xã hội</th><th class="right">Đơn</th></tr></thead><tbody id="affDailyRows"><tr><td colspan="6" class="empty">Chưa tải.</td></tr></tbody></table></div>
       </details>
     </section>
-
     </section>
 
     <section class="tab-panel hidden" id="tab-warehouse">
@@ -1864,7 +1869,7 @@ let walletReportLoadToken = 0;
 let walletIncomeDetailToken = 0;
 let walletSyncStop = false;
 const AUTH_SESSION_KEY='gooby_bi_auth_session_v70';
-const TAB_FEATURE={gmv:'overview',quick:'overview',bsc:'bsc',orders:'orders',performance:'performance',marketing:'marketing',warehouse:'warehouse',system:'system'};
+const TAB_FEATURE={gmv:'overview',quick:'overview',bsc:'bsc',orders:'orders',performance:'performance',marketing:'marketing',affiliate:'marketing',warehouse:'warehouse',system:'system'};
 const FEATURE_LABEL={overview:'Tổng quan',orders:'Đơn hàng',performance:'Hiệu quả',marketing:'Marketing',warehouse:'Kho hàng',system:'Hệ thống',bsc:'BSC'};
 let authSession=null;
 let currentUser=null;
@@ -1961,14 +1966,14 @@ function showLoggedOut(message){
 // ===== V70.36: chọn nhiều shop =====
 // Trang hỗ trợ xem nhóm shop; trang khác vẫn dùng ô Shop (Admin: tất cả shop) và hiện ghi chú.
 const SHOP_MULTI_KEY='gooby_shop_multi_v1';
-const MULTI_SHOP_VIEWS=new Set(['gmv:overview','gmv:targets','gmv:fees','quick','marketing:ads','marketing:mktcoin','marketing:affiliate','orders:failed','orders:points']);
+const MULTI_SHOP_VIEWS=new Set(['gmv:overview','gmv:targets','gmv:fees','quick','marketing:ads','marketing:mktcoin','affiliate','orders:failed','orders:points']);
 let multiShopIds=[];
 try{const v=JSON.parse(localStorage.getItem(SHOP_MULTI_KEY)||'[]');if(Array.isArray(v))multiShopIds=v.map(String);}catch(e){}
 function isMultiShop(){return multiShopIds.length>1;}
 function shopScopeParam(){return isMultiShop()?multiShopIds.join(','):($('shop').value||'all');}
 function saveMultiShop(){try{localStorage.setItem(SHOP_MULTI_KEY,JSON.stringify(multiShopIds));}catch(e){}}
 function shopLabel(s){return (s.channel_name||s.shop_name||s.shop_id)+' · '+s.shop_id;}
-function currentViewKey(){const tab=currentTab();return tab==='quick'?'quick':tab+':'+(currentSub(tab)||'');}
+function currentViewKey(){const tab=currentTab();return (tab==='quick'||tab==='affiliate')?tab:tab+':'+(currentSub(tab)||'');}
 function renderShopMulti(){
   const list=$('shopMultiList');if(!list)return;
   list.innerHTML=(availableShops||[]).map(sh=>`<label class="shop-multi-item"><input type="checkbox" value="${escapeHtml(String(sh.shop_id))}"${multiShopIds.includes(String(sh.shop_id))?' checked':''}> ${escapeHtml(shopLabel(sh))}</label>`).join('')||'<div class="muted">Chưa có shop.</div>';
@@ -4551,7 +4556,8 @@ const PAGE_META={
   gmv:{title:'Tổng quan kinh doanh',desc:'GMV, NMV, đơn hàng và tỷ lệ hủy của kỳ đang chọn; cảnh báo vận hành cần xử lý.'},
   orders:{title:'Đơn hàng & vận hành',desc:'Cảnh báo hạn bàn giao, lý do hủy, danh sách đơn, đối soát tiền về ví và phân bổ khu vực.'},
   performance:{title:'Hiệu quả',desc:'Hiệu suất từng link sản phẩm (xem, bán, chuyển đổi, tồn kho, Ads) và sức khỏe shop từ AccountHealth.'},
-  marketing:{title:'Marketing',desc:'Traffic toàn shop, chi phí quảng cáo, Xu Marketing, voucher shop và Affiliate (KOC, MCN).'},
+  marketing:{title:'Marketing',desc:'Traffic toàn shop, chi phí quảng cáo, Xu Marketing và voucher shop.'},
+  affiliate:{title:'Affiliate · Tăng đơn cùng KOL',desc:'Doanh thu Affiliate tổng và theo nguồn Shopee Live, Shopee Video, Mạng xã hội; top KOC từng nguồn và top MCN liên kết.'},
   warehouse:{title:'Kho hàng & danh mục',desc:'Combo, cấu tạo SKU, danh mục sản phẩm và số barcode đã bán.'},
   system:{title:'Hệ thống',desc:'Tài khoản, quét tự động 24/7, chẩn đoán số liệu và kết nối shop.'},
 };
@@ -4568,7 +4574,6 @@ const SUB_LOADERS={
   'performance:listings':()=>loadListingPerformance(),
   'performance:health':()=>loadPerformance().catch(err=>{ $('perfSummary').innerHTML='⚠️ Không tải được hiệu quả shop: '+escapeHtml(err.message); }),
   'marketing:vouchers':()=>loadShopVouchers(),
-  'marketing:affiliate':()=>loadAffiliate(),
   'orders:deadlines':()=>loadShipDeadlines(),
   'orders:cancel':()=>loadCancelReasons(),
   'orders:list':()=>loadOrders(true).catch(err=>{$('ordersRows').innerHTML='<tr><td colspan="10" class="empty">Không tải được đơn: '+escapeHtml(err.message)+'</td></tr>';}),
@@ -5314,6 +5319,7 @@ function setTab(tab){
 
   if(tab==='marketing') loadMarketing();
   if(tab==='quick') loadQuickReport();
+  if(tab==='affiliate') loadAffiliate();
   if(tab==='bsc') loadBsc();
   if(tab==='warehouse'){
     loadWarehouse().catch(err=>{ $('warehouseSummary').innerHTML='⚠️ Không tải được kho hàng: '+escapeHtml(err.message); });
