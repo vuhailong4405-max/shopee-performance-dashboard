@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <title>Gooby BI Dashboard · V70.46.1</title>
+  <title>Gooby BI Dashboard · V70.48</title>
   <style>
     :root{
       --bg:#f1f3f8;--surface:#ffffff;--text:#0f172a;--muted:#64748b;--muted2:#94a3b8;--line:#e3e7ef;--ink:#1d2939;
@@ -710,6 +710,16 @@
   #quickTable tr.quick-row-bad td:first-child{box-shadow:inset 3px 0 0 #f04438}
   .qlv{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;margin:0 2px}
   /* V70.39: BSC — trang dùng tháng riêng nên ẩn bộ lọc ngày/shop phía trên */
+    /* V70.48: Affiliate */
+    .aff-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#eef2f6;margin:4px 0 14px}
+    .aff-bar i{display:block;height:100%}
+    .aff-live{background:#ee4d2d}.aff-video{background:#7c3aed}.aff-social{background:#0ea5e9}
+    .aff-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+    .aff-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+    .aff-tabs button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--text);font-weight:600;cursor:pointer}
+    .aff-tabs button.active{background:#111827;color:#fff;border-color:#111827}
+    .aff-koc small{display:block;color:var(--muted);font-weight:400}
+    .aff-split{white-space:nowrap;font-size:12px;color:var(--muted)}
   body[data-tab="bsc"] .topbar,body[data-tab="bsc"] #multiShopNote,body[data-tab="bsc"] #dataHealthBanner{display:none!important}
   body[data-tab="bsc"] .quick-range{border-top:0;padding-top:0}
   .bsc-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:10px}
@@ -1353,7 +1363,7 @@
 
     <section class="tab-panel hidden" id="tab-marketing">
 
-    <nav class="page-subnav" data-tab="marketing" aria-label="Mục trong trang"><button type="button" data-sub="traffic">Traffic toàn shop</button><button type="button" data-sub="ads">Quảng cáo</button><button type="button" data-sub="mktcoin">Xu Marketing</button><button type="button" data-sub="vouchers">Voucher shop</button></nav>
+    <nav class="page-subnav" data-tab="marketing" aria-label="Mục trong trang"><button type="button" data-sub="traffic">Traffic toàn shop</button><button type="button" data-sub="ads">Quảng cáo</button><button type="button" data-sub="mktcoin">Xu Marketing</button><button type="button" data-sub="vouchers">Voucher shop</button><button type="button" data-sub="affiliate">Affiliate</button></nav>
     <section data-subpanel="marketing:traffic" class="card" style="margin-top:16px">
       <div class="section-title"><div><h2>Traffic toàn shop · tất cả nguồn</h2><p>Tổng hợp traffic tự nhiên và trả phí từ báo cáo Phân tích bán hàng/Business Insights: Tìm kiếm, Đề xuất, Trang shop, Shopee Live, Quảng cáo, nguồn ngoài… nếu file Shopee có cột nguồn. Phần này độc lập với Ads bên dưới để không đếm nhầm click quảng cáo thành toàn shop.</p></div></div>
       <div id="shopTrafficSummary" class="notice">Chọn một shop, xuất báo cáo Traffic theo ngày từ Kênh Người Bán rồi tải file Excel/CSV lên. Nếu file có cột “Nguồn truy cập”, dashboard sẽ tự tách từng nguồn.</div>
@@ -1448,6 +1458,27 @@
       </div>
       <div class="muted ship-meta" id="voucherMeta">Chưa tải.</div>
       <div class="table-wrap"><table class="voucher-table"><thead><tr><th>Mã voucher</th><th>Shop chịu?</th><th class="right">Số đơn</th><th class="right">Shop chịu</th><th>Tỷ trọng</th><th class="right">TB / đơn</th><th class="right">GMV đơn dùng mã</th><th class="right">% chi phí / GMV</th><th class="right">AOV</th><th class="right" title="Voucher riêng của Shopee dùng kèm trên cùng các đơn, không phải phần Shopee tài trợ cho mã này">Voucher Shopee cùng đơn (tham khảo)</th></tr></thead><tbody id="voucherRows"><tr><td colspan="10" class="empty">Chưa tải.</td></tr></tbody></table></div>
+    <section class="card" style="margin-top:16px" data-subpanel="marketing:affiliate" id="affiliatePanel">
+      <div class="section-title"><div><h2>Affiliate · Tăng đơn cùng KOL</h2><p>Doanh thu đơn đặt qua KOC theo nguồn Shopee Live, Shopee Video, Mạng xã hội; top KOC từng nguồn và top MCN liên kết. Số liệu do tiện ích Chrome Gooby đọc từ "Báo cáo chuyển đổi" ở Kênh Người Bán (Shopee không mở API Affiliate cho shop). Kỳ theo ngày đặt ở bộ lọc trên cùng.</p></div>
+        <div class="mini-actions" style="margin-top:0"><button class="ghost" id="affReload">↻ Tải lại</button></div></div>
+      <div id="affNotice" class="notice">Chọn kỳ ở bộ lọc phía trên.</div>
+      <div class="ops-kpis">
+        <div class="ops-kpi"><span>Tổng doanh thu Affiliate</span><b id="affTotal">-</b><small id="affTotalNote">-</small></div>
+        <div class="ops-kpi"><span><i class="aff-dot aff-live"></i>Shopee Live</span><b id="affLive">-</b><small id="affLiveNote">-</small></div>
+        <div class="ops-kpi"><span><i class="aff-dot aff-video"></i>Shopee Video</span><b id="affVideo">-</b><small id="affVideoNote">-</small></div>
+        <div class="ops-kpi"><span><i class="aff-dot aff-social"></i>Mạng xã hội</span><b id="affSocial">-</b><small id="affSocialNote">-</small></div>
+        <div class="ops-kpi"><span>Qua MCN liên kết</span><b id="affMcn">-</b><small id="affMcnNote">-</small></div>
+      </div>
+      <div class="aff-bar" id="affBar" title="Tỷ trọng doanh thu theo nguồn"></div>
+      <h3 style="margin:14px 0 4px">Top KOC tạo doanh thu</h3>
+      <div class="aff-tabs" id="affKocTabs"><button type="button" data-ch="live" class="active">Shopee Live</button><button type="button" data-ch="video">Shopee Video</button><button type="button" data-ch="social">Mạng xã hội</button><button type="button" data-ch="all">Tất cả nguồn</button></div>
+      <div class="table-wrap"><table><thead><tr><th>#</th><th>KOC</th><th>MCN liên kết</th><th class="right">Doanh thu</th><th class="right">% nguồn</th><th class="right">Doanh thu thực</th><th class="right">Đơn</th><th class="right">SL</th><th class="right">Hoa hồng ước tính</th></tr></thead><tbody id="affKocRows"><tr><td colspan="9" class="empty">Chưa tải.</td></tr></tbody></table></div>
+      <h3 style="margin:18px 0 4px">Top MCN liên kết</h3>
+      <p class="muted" style="margin:0 0 8px">MCN mà KOC đang liên kết (cột "MCN được liên kết" trong báo cáo chuyển đổi). Đơn của KOC không thuộc MCN nào gom vào dòng cuối.</p>
+      <div class="table-wrap"><table><thead><tr><th>#</th><th>MCN</th><th class="right">Doanh thu</th><th class="right">% tổng</th><th>Live · Video · MXH</th><th class="right">KOC</th><th class="right">Đơn</th><th class="right">Hoa hồng ước tính</th><th>KOC nổi bật</th></tr></thead><tbody id="affMcnRows"><tr><td colspan="9" class="empty">Chưa tải.</td></tr></tbody></table></div>
+      <details class="settings" style="margin-top:14px"><summary>Doanh thu Affiliate theo ngày</summary>
+        <div class="table-wrap"><table><thead><tr><th>Ngày</th><th class="right">Tổng</th><th class="right">Shopee Live</th><th class="right">Shopee Video</th><th class="right">Mạng xã hội</th><th class="right">Đơn</th></tr></thead><tbody id="affDailyRows"><tr><td colspan="6" class="empty">Chưa tải.</td></tr></tbody></table></div>
+      </details>
     </section>
 
     </section>
@@ -1930,7 +1961,7 @@ function showLoggedOut(message){
 // ===== V70.36: chọn nhiều shop =====
 // Trang hỗ trợ xem nhóm shop; trang khác vẫn dùng ô Shop (Admin: tất cả shop) và hiện ghi chú.
 const SHOP_MULTI_KEY='gooby_shop_multi_v1';
-const MULTI_SHOP_VIEWS=new Set(['gmv:overview','gmv:targets','gmv:fees','quick','marketing:ads','marketing:mktcoin','orders:failed','orders:points']);
+const MULTI_SHOP_VIEWS=new Set(['gmv:overview','gmv:targets','gmv:fees','quick','marketing:ads','marketing:mktcoin','marketing:affiliate','orders:failed','orders:points']);
 let multiShopIds=[];
 try{const v=JSON.parse(localStorage.getItem(SHOP_MULTI_KEY)||'[]');if(Array.isArray(v))multiShopIds=v.map(String);}catch(e){}
 function isMultiShop(){return multiShopIds.length>1;}
@@ -4520,7 +4551,7 @@ const PAGE_META={
   gmv:{title:'Tổng quan kinh doanh',desc:'GMV, NMV, đơn hàng và tỷ lệ hủy của kỳ đang chọn; cảnh báo vận hành cần xử lý.'},
   orders:{title:'Đơn hàng & vận hành',desc:'Cảnh báo hạn bàn giao, lý do hủy, danh sách đơn, đối soát tiền về ví và phân bổ khu vực.'},
   performance:{title:'Hiệu quả',desc:'Hiệu suất từng link sản phẩm (xem, bán, chuyển đổi, tồn kho, Ads) và sức khỏe shop từ AccountHealth.'},
-  marketing:{title:'Marketing',desc:'Traffic toàn shop, chi phí quảng cáo, Xu Marketing và voucher shop.'},
+  marketing:{title:'Marketing',desc:'Traffic toàn shop, chi phí quảng cáo, Xu Marketing, voucher shop và Affiliate (KOC, MCN).'},
   warehouse:{title:'Kho hàng & danh mục',desc:'Combo, cấu tạo SKU, danh mục sản phẩm và số barcode đã bán.'},
   system:{title:'Hệ thống',desc:'Tài khoản, quét tự động 24/7, chẩn đoán số liệu và kết nối shop.'},
 };
@@ -4537,6 +4568,7 @@ const SUB_LOADERS={
   'performance:listings':()=>loadListingPerformance(),
   'performance:health':()=>loadPerformance().catch(err=>{ $('perfSummary').innerHTML='⚠️ Không tải được hiệu quả shop: '+escapeHtml(err.message); }),
   'marketing:vouchers':()=>loadShopVouchers(),
+  'marketing:affiliate':()=>loadAffiliate(),
   'orders:deadlines':()=>loadShipDeadlines(),
   'orders:cancel':()=>loadCancelReasons(),
   'orders:list':()=>loadOrders(true).catch(err=>{$('ordersRows').innerHTML='<tr><td colspan="10" class="empty">Không tải được đơn: '+escapeHtml(err.message)+'</td></tr>';}),
@@ -5762,6 +5794,41 @@ async function loadCoinWallet(){
     $('coinWalletNotice').textContent=last?d.note:'Chưa nhận được dữ liệu từ tiện ích. Cài tiện ích Chrome Gooby theo hướng dẫn rồi mở Kênh Người Bán.';}
   catch(e){$('coinWalletNotice').textContent='⚠️ '+e.message;}
 }
+// ===== V70.48: Affiliate (Tăng đơn cùng KOL) =====
+const AFF_CH_LABEL={live:'Shopee Live',video:'Shopee Video',social:'Mạng xã hội',all:'Tất cả nguồn'};
+let affLast=null,affCh='live';
+function affPct(v){return (Math.round(Number(v||0)*10)/10).toLocaleString('vi-VN')+'%';}
+function renderAffiliateKoc(){
+  const d=affLast;if(!d)return;
+  document.querySelectorAll('#affKocTabs [data-ch]').forEach(b=>b.classList.toggle('active',b.dataset.ch===affCh));
+  const base=affCh==='all'?Number(d.totals?.gmv||0):Number((d.by_channel||[]).find(c=>c.channel===affCh)?.gmv||0);
+  const rows=(d.top_koc||[]).filter(k=>k.channel===affCh);
+  $('affKocRows').innerHTML=rows.length?rows.map(k=>`<tr><td>${k.rank}</td><td class="aff-koc"><b>${escapeHtml(k.name||k.username||('KOC '+k.affiliate_id))}</b>${k.username?`<small>@${escapeHtml(k.username)}</small>`:''}</td><td>${escapeHtml(k.mcn||'—')}</td><td class="right"><b>${money(k.gmv)}</b></td><td class="right">${base>0?affPct(k.gmv/base*100):'-'}</td><td class="right">${money(k.net)}</td><td class="right">${num(k.orders)}</td><td class="right">${num(k.qty)}</td><td class="right">${money(Math.round(k.commission))}</td></tr>`).join('')
+    :`<tr><td colspan="9" class="empty">Không có đơn ${escapeHtml(AFF_CH_LABEL[affCh])} trong kỳ.</td></tr>`;
+}
+async function loadAffiliate(){
+  if(!$('affiliatePanel'))return;
+  if(v25NeedShop('affNotice'))return;
+  $('affNotice').textContent='Đang tải Affiliate...';
+  try{
+    const d=await api('/api/marketing/affiliate?'+v25Qs({shop_id:shopScopeParam(),top:'20'}),{ttlMs:20000});affLast=d;
+    const t=d.totals||{},ch=Object.fromEntries((d.by_channel||[]).map(c=>[c.channel,c]));
+    v26Animate($('affTotal'),Number(t.gmv||0),v=>money(Math.round(v)));
+    $('affTotalNote').textContent=num(t.orders)+' đơn · '+num(t.koc_count)+' KOC · thực '+money(t.net);
+    for(const [k,id] of [['live','affLive'],['video','affVideo'],['social','affSocial']]){const c=ch[k]||{};$(id).textContent=money(c.gmv||0);$(id+'Note').textContent=affPct(c.share)+' · '+num(c.orders||0)+' đơn · '+num(c.koc_count||0)+' KOC';}
+    $('affMcn').textContent=money(t.mcn_gmv||0);$('affMcnNote').textContent=affPct(t.mcn_share)+' tổng · '+num(t.mcn_count||0)+' MCN';
+    $('affBar').innerHTML=['live','video','social'].map(k=>`<i class="aff-${k}" style="width:${Math.max(0,Number(ch[k]?.share||0))}%" title="${AFF_CH_LABEL[k]}: ${affPct(ch[k]?.share)}"></i>`).join('');
+    renderAffiliateKoc();
+    const mcns=d.top_mcn||[];
+    $('affMcnRows').innerHTML=mcns.length?mcns.map((m,i)=>`<tr${m.mcn?'':' class="muted"'}><td>${m.mcn?i+1:''}</td><td><b>${escapeHtml(m.mcn||'Không thuộc MCN')}</b></td><td class="right"><b>${money(m.gmv)}</b></td><td class="right">${affPct(m.share)}</td><td class="aff-split">${money(m.gmv_live)} · ${money(m.gmv_video)} · ${money(m.gmv_social)}</td><td class="right">${num(m.koc_count)}</td><td class="right">${num(m.orders)}</td><td class="right">${money(Math.round(m.commission))}</td><td>${(m.kocs||[]).slice(0,3).map(k=>escapeHtml(k.name||('KOC '+k.affiliate_id))+' ('+money(k.gmv)+')').join(', ')}</td></tr>`).join('')
+      :'<tr><td colspan="9" class="empty">Không có đơn Affiliate trong kỳ.</td></tr>';
+    $('affDailyRows').innerHTML=(d.daily||[]).slice().reverse().map(x=>`<tr><td>${v25Ddmm(x.date)}</td><td class="right"><b>${money(x.gmv)}</b></td><td class="right">${money(x.live||0)}</td><td class="right">${money(x.video||0)}</td><td class="right">${money(x.social||0)}</td><td class="right">${num(x.orders)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Không có dữ liệu.</td></tr>';
+    $('affNotice').textContent=d.last_synced_at
+      ?'Tiện ích đồng bộ lần cuối '+v32Ago(d.last_synced_at)+' · đơn mới nhất ngày '+v25Ddmm(d.last_purchase_date)+'. '+d.note
+      :'Chưa nhận được dữ liệu Affiliate từ tiện ích. Cập nhật tiện ích Chrome Gooby lên bản 1.5.0, mở Kênh Người Bán rồi bấm "Đồng bộ tất cả ngay".';
+  }catch(e){$('affNotice').textContent='⚠️ '+e.message;}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('#affKocTabs [data-ch]');if(b){affCh=b.dataset.ch;renderAffiliateKoc();}if(e.target.closest('#affReload'))loadAffiliate();});
 function initV7028UI(){
   $('coinWalletReload')?.addEventListener('click',loadCoinWallet);
   v28Dropzones();
