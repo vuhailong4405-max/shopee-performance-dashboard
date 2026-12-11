@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <title>Gooby BI Dashboard · V70.48</title>
+  <title>Gooby BI Dashboard · V70.49</title>
   <style>
     :root{
       --bg:#f1f3f8;--surface:#ffffff;--text:#0f172a;--muted:#64748b;--muted2:#94a3b8;--line:#e3e7ef;--ink:#1d2939;
@@ -1485,6 +1485,21 @@
       <details class="settings" style="margin-top:14px"><summary>Doanh thu Affiliate theo ngày</summary>
         <div class="table-wrap"><table><thead><tr><th>Ngày</th><th class="right">Tổng</th><th class="right">Shopee Live</th><th class="right">Shopee Video</th><th class="right">Mạng xã hội</th><th class="right">Đơn</th></tr></thead><tbody id="affDailyRows"><tr><td colspan="6" class="empty">Chưa tải.</td></tr></tbody></table></div>
       </details>
+    </section>
+    <section class="card" id="affSourcePanel" style="margin-top:16px">
+      <div class="section-title"><div><h2>Báo cáo KOC theo kênh</h2><p>Cùng cột với file phân tích AFF Shopee: mỗi dòng là 1 KOC trên 1 kênh trong 1 tháng. Chi phí = hoa hồng Shopee tính (đã gồm 8% thuế); % Cms = chi phí ÷ doanh thu thực ÷ 1,08; ROI = GMV ÷ chi phí; Dạng chuyển đổi suy ra từ kênh.</p></div>
+        <div class="mini-actions" style="margin-top:0"><button class="ghost" id="affSrcCsv">⬇ Tải CSV</button></div></div>
+      <h3 style="margin:4px 0">Tổng theo kênh</h3>
+      <div class="table-wrap"><table><thead><tr><th>Kênh</th><th>Dạng chuyển đổi</th><th class="right">GMV</th><th class="right">Tỉ trọng GMV</th><th class="right">Chi phí</th><th class="right">ROI</th><th class="right">Đơn</th><th class="right">KOC</th></tr></thead>
+        <tbody id="affSrcSumRows"><tr><td colspan="8" class="empty">Chưa tải.</td></tr></tbody></table></div>
+      <div class="ship-filter-bar" style="margin-top:14px">
+        <div class="field"><label for="affSrcSearch">Tìm KOC / ID / MCN</label><input id="affSrcSearch" type="search" placeholder="VD: teddy"></div>
+        <div class="field"><label for="affSrcKenh">Kênh</label><select id="affSrcKenh"><option value="">Tất cả kênh</option></select></div>
+        <div class="field"><label for="affSrcType">Dạng chuyển đổi</label><select id="affSrcType"><option value="">Tất cả</option><option>Livestream</option><option>Gắn link video</option><option>Gắn link bài viết</option><option>Mua trực tiếp</option><option>Chưa xác định</option></select></div>
+      </div>
+      <div class="muted ship-meta" id="affSrcMeta">Chưa tải.</div>
+      <div class="table-wrap"><table><thead><tr><th>#</th><th>Tên KOC</th><th>ID</th><th>Kênh</th><th class="right">% Cms</th><th>MCN liên kết</th><th>Dạng chuyển đổi</th><th class="right">Chi phí</th><th>Tháng</th><th class="right">GMV</th><th class="right">ROI (GMV/Chi phí)</th><th class="right">Tỉ trọng GMV</th></tr></thead>
+        <tbody id="affSrcRows"><tr><td colspan="12" class="empty">Chưa tải.</td></tr></tbody></table></div>
     </section>
     </section>
 
@@ -5825,6 +5840,7 @@ async function loadAffiliate(){
     $('affMcn').textContent=money(t.mcn_gmv||0);$('affMcnNote').textContent=affPct(t.mcn_share)+' tổng · '+num(t.mcn_count||0)+' MCN';
     $('affBar').innerHTML=['live','video','social'].map(k=>`<i class="aff-${k}" style="width:${Math.max(0,Number(ch[k]?.share||0))}%" title="${AFF_CH_LABEL[k]}: ${affPct(ch[k]?.share)}"></i>`).join('');
     renderAffiliateKoc();
+    renderAffiliateSources();
     const mcns=d.top_mcn||[];
     $('affMcnRows').innerHTML=mcns.length?mcns.map((m,i)=>`<tr${m.mcn?'':' class="muted"'}><td>${m.mcn?i+1:''}</td><td><b>${escapeHtml(m.mcn||'Không thuộc MCN')}</b></td><td class="right"><b>${money(m.gmv)}</b></td><td class="right">${affPct(m.share)}</td><td class="aff-split">${money(m.gmv_live)} · ${money(m.gmv_video)} · ${money(m.gmv_social)}</td><td class="right">${num(m.koc_count)}</td><td class="right">${num(m.orders)}</td><td class="right">${money(Math.round(m.commission))}</td><td>${(m.kocs||[]).slice(0,3).map(k=>escapeHtml(k.name||('KOC '+k.affiliate_id))+' ('+money(k.gmv)+')').join(', ')}</td></tr>`).join('')
       :'<tr><td colspan="9" class="empty">Không có đơn Affiliate trong kỳ.</td></tr>';
@@ -5835,6 +5851,39 @@ async function loadAffiliate(){
   }catch(e){$('affNotice').textContent='⚠️ '+e.message;}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#affKocTabs [data-ch]');if(b){affCh=b.dataset.ch;renderAffiliateKoc();}if(e.target.closest('#affReload'))loadAffiliate();});
+// V70.49: Báo cáo KOC theo kênh (giống file AFF_Shopee_Phan_Tich)
+const AFF_SRC_SHOW=300;
+function affMonthLabel(m){const [y,mo]=String(m||'').split('-');return y&&mo?'Tháng '+Number(mo)+'/'+y:'';}
+function affRoi(v){return v==null?'-':Number(v).toLocaleString('vi-VN',{maximumFractionDigits:2});}
+function affSrcFiltered(){
+  const d=affLast;if(!d)return [];
+  const q=v25Fold($('affSrcSearch')?.value||''),k=$('affSrcKenh')?.value||'',t=$('affSrcType')?.value||'';
+  return (d.koc_sources||[]).filter(r=>(!k||r.kenh===k)&&(!t||r.conversion_type===t)&&(!q||v25Fold([r.name,r.username,r.affiliate_id,r.mcn].join(' ')).includes(q)));
+}
+function renderAffiliateSources(){
+  const d=affLast;if(!d||!$('affSrcRows'))return;
+  const src=d.by_source||[];
+  $('affSrcSumRows').innerHTML=src.length?src.map(s=>`<tr data-kenh="${escapeHtml(s.kenh)}" style="cursor:pointer" title="Bấm để lọc bảng chi tiết theo kênh này"><td><b>${escapeHtml(s.kenh)}</b></td><td>${escapeHtml(s.conversion_type)}</td><td class="right"><b>${money(s.gmv)}</b></td><td class="right">${affPct(s.share)}</td><td class="right">${money(s.commission)}</td><td class="right">${affRoi(s.roi)}</td><td class="right">${num(s.orders)}</td><td class="right">${num(s.koc_count)}</td></tr>`).join('')
+    :'<tr><td colspan="8" class="empty">Không có đơn Affiliate trong kỳ.</td></tr>';
+  const sel=$('affSrcKenh'),cur=sel.value;
+  sel.innerHTML='<option value="">Tất cả kênh</option>'+src.map(s=>`<option${s.kenh===cur?' selected':''}>${escapeHtml(s.kenh)}</option>`).join('');
+  const rows=affSrcFiltered();
+  const sum=rows.reduce((a,r)=>{a.g+=Number(r.gmv||0);a.c+=Number(r.commission||0);return a;},{g:0,c:0});
+  $('affSrcMeta').textContent=num(rows.length)+' dòng'+(rows.length>AFF_SRC_SHOW?' (hiện '+AFF_SRC_SHOW+' dòng đầu, tải CSV để xem đủ)':'')+' · GMV '+money(sum.g)+' · chi phí '+money(sum.c)+' · ROI '+affRoi(sum.c>0?sum.g/sum.c:null)
+    +(Number(d.koc_source_count||0)>(d.koc_sources||[]).length?' · kỳ quá dài: chỉ có '+num((d.koc_sources||[]).length)+'/'+num(d.koc_source_count)+' dòng lớn nhất':'');
+  $('affSrcRows').innerHTML=rows.length?rows.slice(0,AFF_SRC_SHOW).map((r,i)=>`<tr><td>${i+1}</td><td><b>${escapeHtml(r.name||r.username||'KOC '+r.affiliate_id)}</b></td><td>${escapeHtml(r.username||r.affiliate_id)}</td><td>${escapeHtml(r.kenh)}</td><td class="right">${r.cms_pct==null?'-':affPct(r.cms_pct)}</td><td>${escapeHtml(r.mcn||'')}</td><td>${escapeHtml(r.conversion_type)}</td><td class="right">${money(r.commission)}</td><td>${escapeHtml(affMonthLabel(r.month))}</td><td class="right"><b>${money(r.gmv)}</b></td><td class="right">${affRoi(r.roi)}</td><td class="right">${affPct(r.share)}</td></tr>`).join('')
+    :'<tr><td colspan="12" class="empty">Không có dòng khớp bộ lọc.</td></tr>';
+}
+function downloadAffiliateSourcesCsv(){
+  const rows=affSrcFiltered();if(!rows.length)return;
+  const head=['Tên KOC','ID','Kênh','% Cms','MCN liên kết','Dạng chuyển đổi','Chi Phí','Tháng','GMV','ROI (GMV/Chi phí)','Tỉ trọng GMV (%)','Số đơn','Doanh thu thực'];
+  const lines=rows.map(r=>[r.name||'',r.username||r.affiliate_id,r.kenh,r.cms_pct==null?'':String(r.cms_pct).replace('.',',')+'%',r.mcn||'',r.conversion_type,Math.round(Number(r.commission||0)),affMonthLabel(r.month),Math.round(Number(r.gmv||0)),r.roi==null?0:String(r.roi).replace('.',','),String(r.share||0).replace('.',','),r.orders,Math.round(Number(r.net||0))].map(v25CsvCell).join(','));
+  const blob=new Blob(['﻿'+[head.map(v25CsvCell).join(','),...lines].join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='affiliate-koc-theo-kenh-'+(affLast?.date_from||'')+'_'+(affLast?.date_to||'')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+document.addEventListener('click',e=>{const tr=e.target.closest('#affSrcSumRows tr[data-kenh]');if(tr){$('affSrcKenh').value=tr.dataset.kenh;renderAffiliateSources();}if(e.target.closest('#affSrcCsv'))downloadAffiliateSourcesCsv();});
+document.addEventListener('input',e=>{if(e.target.id==='affSrcSearch')renderAffiliateSources();});
+document.addEventListener('change',e=>{if(e.target.id==='affSrcKenh'||e.target.id==='affSrcType')renderAffiliateSources();});
 function initV7028UI(){
   $('coinWalletReload')?.addEventListener('click',loadCoinWallet);
   v28Dropzones();
