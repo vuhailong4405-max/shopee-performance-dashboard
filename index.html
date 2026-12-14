@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <title>Gooby BI Dashboard · V70.49</title>
+  <title>Gooby BI Dashboard · V70.50</title>
   <style>
     :root{
       --bg:#f1f3f8;--surface:#ffffff;--text:#0f172a;--muted:#64748b;--muted2:#94a3b8;--line:#e3e7ef;--ink:#1d2939;
@@ -1475,15 +1475,22 @@
         <div class="ops-kpi"><span><i class="aff-dot aff-social"></i>Mạng xã hội</span><b id="affSocial">-</b><small id="affSocialNote">-</small></div>
         <div class="ops-kpi"><span>Qua MCN liên kết</span><b id="affMcn">-</b><small id="affMcnNote">-</small></div>
       </div>
+      <h3 style="margin:2px 0 6px">Tách hủy / hoàn khỏi doanh thu chung</h3>
+      <div class="ops-kpis" id="affSplitKpis">
+        <div class="ops-kpi"><span>Doanh thu thực (sau hủy, hoàn)</span><b id="affNet">-</b><small id="affNetNote">-</small></div>
+        <div class="ops-kpi warn"><span>Doanh thu đơn hủy</span><b id="affCancel">-</b><small id="affCancelNote">-</small></div>
+        <div class="ops-kpi warn"><span>Hoàn tiền / trả hàng</span><b id="affRefund">-</b><small id="affRefundNote">-</small></div>
+        <div class="ops-kpi"><span>Hủy + hoàn theo nguồn</span><b id="affLossTop">-</b><small id="affLossNote">-</small></div>
+      </div>
       <div class="aff-bar" id="affBar" title="Tỷ trọng doanh thu theo nguồn"></div>
       <h3 style="margin:14px 0 4px">Top KOC tạo doanh thu</h3>
       <div class="aff-tabs" id="affKocTabs"><button type="button" data-ch="live" class="active">Shopee Live</button><button type="button" data-ch="video">Shopee Video</button><button type="button" data-ch="social">Mạng xã hội</button><button type="button" data-ch="all">Tất cả nguồn</button></div>
-      <div class="table-wrap"><table><thead><tr><th>#</th><th>KOC</th><th>MCN liên kết</th><th class="right">Doanh thu</th><th class="right">% nguồn</th><th class="right">Doanh thu thực</th><th class="right">Đơn</th><th class="right">SL</th><th class="right">Hoa hồng ước tính</th></tr></thead><tbody id="affKocRows"><tr><td colspan="9" class="empty">Chưa tải.</td></tr></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>#</th><th>KOC</th><th>MCN liên kết</th><th class="right">Doanh thu</th><th class="right">% nguồn</th><th class="right">Doanh thu thực</th><th class="right">Hủy + hoàn</th><th class="right">Đơn</th><th class="right">SL</th><th class="right">Hoa hồng ước tính</th></tr></thead><tbody id="affKocRows"><tr><td colspan="10" class="empty">Chưa tải.</td></tr></tbody></table></div>
       <h3 style="margin:18px 0 4px">Top MCN liên kết</h3>
       <p class="muted" style="margin:0 0 8px">MCN mà KOC đang liên kết (cột "MCN được liên kết" trong báo cáo chuyển đổi). Đơn của KOC không thuộc MCN nào gom vào dòng cuối.</p>
       <div class="table-wrap"><table><thead><tr><th>#</th><th>MCN</th><th class="right">Doanh thu</th><th class="right">% tổng</th><th>Live · Video · MXH</th><th class="right">KOC</th><th class="right">Đơn</th><th class="right">Hoa hồng ước tính</th><th>KOC nổi bật</th></tr></thead><tbody id="affMcnRows"><tr><td colspan="9" class="empty">Chưa tải.</td></tr></tbody></table></div>
       <details class="settings" style="margin-top:14px"><summary>Doanh thu Affiliate theo ngày</summary>
-        <div class="table-wrap"><table><thead><tr><th>Ngày</th><th class="right">Tổng</th><th class="right">Shopee Live</th><th class="right">Shopee Video</th><th class="right">Mạng xã hội</th><th class="right">Đơn</th></tr></thead><tbody id="affDailyRows"><tr><td colspan="6" class="empty">Chưa tải.</td></tr></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Ngày</th><th class="right">Tổng</th><th class="right">Thực</th><th class="right">Hủy</th><th class="right">Hoàn</th><th class="right">Shopee Live</th><th class="right">Shopee Video</th><th class="right">Mạng xã hội</th><th class="right">Đơn</th></tr></thead><tbody id="affDailyRows"><tr><td colspan="9" class="empty">Chưa tải.</td></tr></tbody></table></div>
       </details>
     </section>
     <section class="card" id="affSourcePanel" style="margin-top:16px">
@@ -5819,13 +5826,14 @@ async function loadCoinWallet(){
 const AFF_CH_LABEL={live:'Shopee Live',video:'Shopee Video',social:'Mạng xã hội',all:'Tất cả nguồn'};
 let affLast=null,affCh='live';
 function affPct(v){return (Math.round(Number(v||0)*10)/10).toLocaleString('vi-VN')+'%';}
+function affLoss(x){const l=Number(x.cancel||0)+Number(x.refund||0),g=Number(x.gmv||0);return l>0?money(l)+`<small class="muted" style="display:block">${affPct(g>0?l/g*100:0)}</small>`:'<span class="muted">0</span>';}
 function renderAffiliateKoc(){
   const d=affLast;if(!d)return;
   document.querySelectorAll('#affKocTabs [data-ch]').forEach(b=>b.classList.toggle('active',b.dataset.ch===affCh));
   const base=affCh==='all'?Number(d.totals?.gmv||0):Number((d.by_channel||[]).find(c=>c.channel===affCh)?.gmv||0);
   const rows=(d.top_koc||[]).filter(k=>k.channel===affCh);
-  $('affKocRows').innerHTML=rows.length?rows.map(k=>`<tr><td>${k.rank}</td><td class="aff-koc"><b>${escapeHtml(k.name||k.username||('KOC '+k.affiliate_id))}</b>${k.username?`<small>@${escapeHtml(k.username)}</small>`:''}</td><td>${escapeHtml(k.mcn||'—')}</td><td class="right"><b>${money(k.gmv)}</b></td><td class="right">${base>0?affPct(k.gmv/base*100):'-'}</td><td class="right">${money(k.net)}</td><td class="right">${num(k.orders)}</td><td class="right">${num(k.qty)}</td><td class="right">${money(Math.round(k.commission))}</td></tr>`).join('')
-    :`<tr><td colspan="9" class="empty">Không có đơn ${escapeHtml(AFF_CH_LABEL[affCh])} trong kỳ.</td></tr>`;
+  $('affKocRows').innerHTML=rows.length?rows.map(k=>`<tr><td>${k.rank}</td><td class="aff-koc"><b>${escapeHtml(k.name||k.username||('KOC '+k.affiliate_id))}</b>${k.username?`<small>@${escapeHtml(k.username)}</small>`:''}</td><td>${escapeHtml(k.mcn||'—')}</td><td class="right"><b>${money(k.gmv)}</b></td><td class="right">${base>0?affPct(k.gmv/base*100):'-'}</td><td class="right">${money(k.net)}</td><td class="right">${affLoss(k)}</td><td class="right">${num(k.orders)}</td><td class="right">${num(k.qty)}</td><td class="right">${money(Math.round(k.commission))}</td></tr>`).join('')
+    :`<tr><td colspan="10" class="empty">Không có đơn ${escapeHtml(AFF_CH_LABEL[affCh])} trong kỳ.</td></tr>`;
 }
 async function loadAffiliate(){
   if(!$('affiliatePanel'))return;
@@ -5835,8 +5843,12 @@ async function loadAffiliate(){
     const d=await api('/api/marketing/affiliate?'+v25Qs({shop_id:shopScopeParam(),top:'20'}),{ttlMs:20000});affLast=d;
     const t=d.totals||{},ch=Object.fromEntries((d.by_channel||[]).map(c=>[c.channel,c]));
     v26Animate($('affTotal'),Number(t.gmv||0),v=>money(Math.round(v)));
-    $('affTotalNote').textContent=num(t.orders)+' đơn · '+num(t.koc_count)+' KOC · thực '+money(t.net);
-    for(const [k,id] of [['live','affLive'],['video','affVideo'],['social','affSocial']]){const c=ch[k]||{};$(id).textContent=money(c.gmv||0);$(id+'Note').textContent=affPct(c.share)+' · '+num(c.orders||0)+' đơn · '+num(c.koc_count||0)+' KOC';}
+    $('affTotalNote').textContent=num(t.orders)+' đơn · '+num(t.koc_count)+' KOC · gồm cả hủy/hoàn';
+    $('affNet').textContent=money(t.net||0);$('affNetNote').textContent=affPct(t.net_share)+' doanh thu chung';
+    $('affCancel').textContent=money(t.cancel||0);$('affCancelNote').textContent=affPct(t.cancel_share)+' doanh thu chung · '+num(t.cancel_orders||0)+' đơn hủy';
+    $('affRefund').textContent=money(t.refund||0);$('affRefundNote').textContent=affPct(t.refund_share)+' doanh thu chung · '+num(t.refund_orders||0)+' đơn có hoàn';
+    {const ls=['live','video','social'].map(k=>({k,l:Number(ch[k]?.cancel||0)+Number(ch[k]?.refund||0),g:Number(ch[k]?.gmv||0)}));$('affLossTop').textContent=ls.map(x=>AFF_CH_LABEL[x.k].replace('Shopee ','').replace('Mạng xã hội','MXH')+' '+affPct(x.g>0?x.l/x.g*100:0)).join(' · ');$('affLossNote').textContent='Tỷ lệ hủy + hoàn trên doanh thu của từng nguồn';}
+    for(const [k,id] of [['live','affLive'],['video','affVideo'],['social','affSocial']]){const c=ch[k]||{};$(id).textContent=money(c.gmv||0);$(id+'Note').textContent=affPct(c.share)+' · '+num(c.orders||0)+' đơn · '+num(c.koc_count||0)+' KOC · hủy/hoàn '+money(Number(c.cancel||0)+Number(c.refund||0));}
     $('affMcn').textContent=money(t.mcn_gmv||0);$('affMcnNote').textContent=affPct(t.mcn_share)+' tổng · '+num(t.mcn_count||0)+' MCN';
     $('affBar').innerHTML=['live','video','social'].map(k=>`<i class="aff-${k}" style="width:${Math.max(0,Number(ch[k]?.share||0))}%" title="${AFF_CH_LABEL[k]}: ${affPct(ch[k]?.share)}"></i>`).join('');
     renderAffiliateKoc();
@@ -5844,7 +5856,7 @@ async function loadAffiliate(){
     const mcns=d.top_mcn||[];
     $('affMcnRows').innerHTML=mcns.length?mcns.map((m,i)=>`<tr${m.mcn?'':' class="muted"'}><td>${m.mcn?i+1:''}</td><td><b>${escapeHtml(m.mcn||'Không thuộc MCN')}</b></td><td class="right"><b>${money(m.gmv)}</b></td><td class="right">${affPct(m.share)}</td><td class="aff-split">${money(m.gmv_live)} · ${money(m.gmv_video)} · ${money(m.gmv_social)}</td><td class="right">${num(m.koc_count)}</td><td class="right">${num(m.orders)}</td><td class="right">${money(Math.round(m.commission))}</td><td>${(m.kocs||[]).slice(0,3).map(k=>escapeHtml(k.name||('KOC '+k.affiliate_id))+' ('+money(k.gmv)+')').join(', ')}</td></tr>`).join('')
       :'<tr><td colspan="9" class="empty">Không có đơn Affiliate trong kỳ.</td></tr>';
-    $('affDailyRows').innerHTML=(d.daily||[]).slice().reverse().map(x=>`<tr><td>${v25Ddmm(x.date)}</td><td class="right"><b>${money(x.gmv)}</b></td><td class="right">${money(x.live||0)}</td><td class="right">${money(x.video||0)}</td><td class="right">${money(x.social||0)}</td><td class="right">${num(x.orders)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">Không có dữ liệu.</td></tr>';
+    $('affDailyRows').innerHTML=(d.daily||[]).slice().reverse().map(x=>`<tr><td>${v25Ddmm(x.date)}</td><td class="right"><b>${money(x.gmv)}</b></td><td class="right">${money(x.net||0)}</td><td class="right">${money(x.cancel||0)}</td><td class="right">${money(x.refund||0)}</td><td class="right">${money(x.live||0)}</td><td class="right">${money(x.video||0)}</td><td class="right">${money(x.social||0)}</td><td class="right">${num(x.orders)}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">Không có dữ liệu.</td></tr>';
     $('affNotice').textContent=d.last_synced_at
       ?'Tiện ích đồng bộ lần cuối '+v32Ago(d.last_synced_at)+' · đơn mới nhất ngày '+v25Ddmm(d.last_purchase_date)+'. '+d.note
       :'Chưa nhận được dữ liệu Affiliate từ tiện ích. Cập nhật tiện ích Chrome Gooby lên bản 1.5.0, mở Kênh Người Bán rồi bấm "Đồng bộ tất cả ngay".';
