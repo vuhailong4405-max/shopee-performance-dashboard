@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <title>Gooby BI Dashboard · V70.51</title>
+  <title>Gooby BI Dashboard · V70.52</title>
   <style>
     :root{
       --bg:#f1f3f8;--surface:#ffffff;--text:#0f172a;--muted:#64748b;--muted2:#94a3b8;--line:#e3e7ef;--ink:#1d2939;
@@ -1445,7 +1445,7 @@
     </section>
 
     <section class="card" style="margin-top:16px" data-subpanel="marketing:vouchers" id="voucherPanel">
-      <div class="section-title"><div><h2>Voucher shop theo từng mã</h2><p>Số tiền shop chịu cho mỗi mã voucher, lấy từ voucher_from_seller trong Income Shopee của từng đơn. Khoảng ngày theo ngày tạo đơn ở bộ lọc trên cùng; chỉ tính đơn đã hoàn tất và đã lấy được Income (mỗi đơn áp tối đa 1 mã voucher shop). Voucher Shopee dùng kèm trên cùng đơn và giảm giá sản phẩm chỉ để tham khảo, không cộng vào chi phí.</p></div><div class="mini-actions" style="margin-top:0"><button class="ghost" id="voucherReloadBtn">↻ Tải lại</button></div></div>
+      <div class="section-title"><div><h2>Voucher shop theo từng mã</h2><p>Số tiền shop chịu cho mỗi mã voucher (voucher_from_seller trong Income Shopee), theo ngày đặt đơn và theo hành trình đơn: đơn đã hoàn tất + đơn đang xử lý / đang giao (Income tạm tính, Gooby tự lấy ngay sau khi đặt, khoảng 30 phút một lần). Đơn bị hủy không tính. Mỗi đơn áp tối đa 1 mã voucher shop; voucher Shopee chịu chỉ để tham khảo.</p></div><div class="mini-actions" style="margin-top:0"><button class="ghost" id="voucherSyncBtn" title="Lấy ngay Income (voucher) cho các đơn đang xử lý / đang giao trong kỳ, tối đa 31 ngày">⟳ Lấy voucher đơn đang giao</button><button class="ghost" id="voucherReloadBtn">↻ Tải lại</button></div></div>
       <div class="ops-kpis">
         <div class="ops-kpi warn"><span>Voucher shop chịu</span><b id="voucherKpiCost">-</b><small id="voucherKpiCostNote">-</small></div>
         <div class="ops-kpi"><span>Chi phí voucher / GMV</span><b id="voucherKpiRatio">-</b><small id="voucherKpiRatioNote">GMV các đơn đã có Income</small></div>
@@ -5045,11 +5045,11 @@ function renderVoucherReport(){
   const d=voucherData;if(!d)return;
   const s=d.summary||{};
   $('voucherKpiCost').textContent=money(s.voucher_shop);
-  $('voucherKpiCostNote').textContent=`${num(s.orders_with_cost)} đơn có chi phí · TB ${money(s.avg_voucher_per_cost_order)}/đơn`;
+  $('voucherKpiCostNote').textContent=`${num(s.orders_with_cost)} đơn có chi phí · TB ${money(s.avg_voucher_per_cost_order)}/đơn · hoàn tất ${money(s.voucher_shop_completed??s.voucher_shop)} + đang giao (tạm tính) ${money(s.voucher_shop_pending||0)}`;
   $('voucherKpiRatio').textContent=s.cost_gmv_pct==null?'-':percent(s.cost_gmv_pct);
-  $('voucherKpiRatioNote').textContent=`trên GMV ${money(s.gmv)} của các đơn đã có Income`;
+  $('voucherKpiRatioNote').textContent=`trên GMV ${money(s.gmv)} của các đơn đã có Income (hoàn tất + đang giao)`;
   $('voucherKpiOrders').textContent=num(s.orders_with_code);
-  $('voucherKpiOrdersNote').textContent=`trên ${num(s.orders_with_income)} đơn có Income · độ phủ ${s.income_coverage_pct==null?'-':percent(s.income_coverage_pct)} đơn hoàn tất`;
+  $('voucherKpiOrdersNote').textContent=`trên ${num(s.orders_with_income)} đơn có Income (${num(s.orders_with_income_completed??s.orders_with_income)} hoàn tất + ${num(s.orders_with_income_pending||0)} đang giao) · độ phủ ${s.active_coverage_pct==null?'-':percent(s.active_coverage_pct)} của ${num(s.active_orders||0)} đơn không hủy`;
   $('voucherKpiShopee').textContent=money(s.voucher_shopee);
   $('voucherKpiRef').textContent=`Voucher Shopee chịu · giảm giá SP của shop ${money(s.seller_discount)}`;
   const q=$('voucherSearch').value.trim().toUpperCase(),funded=$('voucherFunded').value,sort=$('voucherSort').value;
@@ -5057,9 +5057,9 @@ function renderVoucherReport(){
   const key={cost:c=>c.voucher_shop,orders:c=>c.orders,ratio:c=>c.cost_gmv_pct||0,avg:c=>c.avg_voucher_per_order}[sort]||(c=>c.voucher_shop);
   rows.sort((a,b)=>key(b)-key(a));
   const maxShare=Math.max(1,...rows.map(c=>c.share_pct||0));
-  $('voucherRows').innerHTML=rows.slice(0,300).map(c=>{const [tone,label]=VOUCHER_FUNDED[c.funded_by]||VOUCHER_FUNDED.none;return `<tr><td><b class="combo-code">${escapeHtml(c.code)}</b></td><td>${tone?`<span class="badge ${tone}">${escapeHtml(label)}</span>`:escapeHtml(label)}</td><td class="right">${num(c.orders)}</td><td class="right"><b>${moneyExact(c.voucher_shop)}</b></td><td>${c.share_pct?`<div class="reason-bar budget-bar"><i style="width:${Math.max(2,c.share_pct/maxShare*100)}%"></i><span>${escapeHtml(percent(c.share_pct))}</span></div>`:'<span class="muted">-</span>'}</td><td class="right">${money(c.avg_voucher_per_order)}</td><td class="right">${money(c.gmv)}</td><td class="right">${c.cost_gmv_pct==null?'-':percent(c.cost_gmv_pct)}</td><td class="right">${money(c.aov)}</td><td class="right muted">${money(c.voucher_shopee)}</td></tr>`;}).join('')||'<tr><td colspan="10" class="empty">Không có mã voucher khớp bộ lọc.</td></tr>';
+  $('voucherRows').innerHTML=rows.slice(0,300).map(c=>{const [tone,label]=VOUCHER_FUNDED[c.funded_by]||VOUCHER_FUNDED.none;return `<tr><td><b class="combo-code">${escapeHtml(c.code)}</b></td><td>${tone?`<span class="badge ${tone}">${escapeHtml(label)}</span>`:escapeHtml(label)}</td><td class="right">${num(c.orders)}</td><td class="right"><b>${moneyExact(c.voucher_shop)}</b>${c.orders_pending?`<br><small class="muted" title="Đơn đang xử lý / đang giao: Income tạm tính">${num(c.orders_pending)} đơn đang giao · ${money(c.voucher_shop_pending||0)}</small>`:''}</td><td>${c.share_pct?`<div class="reason-bar budget-bar"><i style="width:${Math.max(2,c.share_pct/maxShare*100)}%"></i><span>${escapeHtml(percent(c.share_pct))}</span></div>`:'<span class="muted">-</span>'}</td><td class="right">${money(c.avg_voucher_per_order)}</td><td class="right">${money(c.gmv)}</td><td class="right">${c.cost_gmv_pct==null?'-':percent(c.cost_gmv_pct)}</td><td class="right">${money(c.aov)}</td><td class="right muted">${money(c.voucher_shopee)}</td></tr>`;}).join('')||'<tr><td colspan="10" class="empty">Không có mã voucher khớp bộ lọc.</td></tr>';
   const noCode=(d.codes||[]).find(c=>!c.code);
-  $('voucherMeta').textContent=`${num(rows.length)} mã khớp lọc / ${num((d.codes||[]).filter(c=>c.code).length)} mã trong kỳ ${rangeLabel({from:d.date_from,to:d.date_to})}`+(noCode?` · ${num(noCode.orders)} đơn không dùng mã voucher shop`:'')+(rows.length>300?' · hiển thị 300 mã đầu':'');
+  $('voucherMeta').textContent=`${num(rows.length)} mã khớp lọc / ${num((d.codes||[]).filter(c=>c.code).length)} mã trong kỳ ${rangeLabel({from:d.date_from,to:d.date_to})}`+(noCode?` · ${num(noCode.orders)} đơn không dùng mã voucher shop`:'')+(rows.length>300?' · hiển thị 300 mã đầu':'')+(s.pending_errors&&!s.orders_with_income_pending?` · ⚠️ Shopee chưa trả Income cho ${num(s.pending_errors)} đơn đang giao (${s.pending_last_error||'lỗi'})`:'');
 }
 async function loadShopVouchers(){
   const shop=$('shop').value||'all';
@@ -5072,8 +5072,26 @@ async function loadShopVouchers(){
     return data;
   }catch(e){if(token===voucherLoadToken){$('voucherMeta').textContent='Không tải được báo cáo voucher: '+e.message;$('voucherRows').innerHTML='<tr><td colspan="10" class="empty">'+escapeHtml(e.message)+'</td></tr>';}return null;}
 }
+async function syncVoucherPending(){
+  const shop=$('shop').value||'all';
+  if(shop==='all'||shop.includes(',')){$('voucherMeta').textContent='Hãy chọn 1 shop cụ thể để lấy voucher đơn đang giao.';return;}
+  const r=getRange(),btn=$('voucherSyncBtn');btn.disabled=true;
+  let got=0,fail=0,lastErr='';
+  try{
+    for(let i=0;i<15;i++){
+      $('voucherMeta').textContent=`Đang lấy Income đơn đang giao từ Shopee… (${num(got)} đơn${fail?', '+num(fail)+' lỗi':''})`;
+      const d=await api('/api/business/vouchers/sync?'+new URLSearchParams({shop_id:shop,date_from:r.from,date_to:r.to}).toString(),{method:'POST'});
+      const p=d.pending||{};got+=Number(p.newly_synced||0);fail+=Number(p.failed||0);lastErr=Object.keys(p.errors||{})[0]||lastErr;
+      if(!p.remaining||!Number(p.newly_synced||0))break;
+    }
+    await loadShopVouchers();
+    $('voucherMeta').textContent+=` · vừa lấy ${num(got)} đơn đang giao`+(fail?` (${num(fail)} lỗi${lastErr?': '+lastErr:''})`:'');
+  }catch(e){$('voucherMeta').textContent='⚠️ '+e.message;}
+  finally{btn.disabled=false;}
+}
 function initVoucherUI(){
   $('voucherReloadBtn').addEventListener('click',loadShopVouchers);
+  $('voucherSyncBtn').addEventListener('click',syncVoucherPending);
   $('voucherSearch').addEventListener('input',renderVoucherReport);
   ['voucherFunded','voucherSort'].forEach(id=>$(id).addEventListener('change',renderVoucherReport));
 }
